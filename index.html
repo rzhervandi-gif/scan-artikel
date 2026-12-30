@@ -203,12 +203,20 @@ $('save').onclick = () => {
   document.body.append(a); a.click(); a.remove();
   say('CSV diunduh: ' + n + '.csv');
 };
-$('wa').onclick = () => {
+$('wa').onclick = async () => {
   const n = fileName();
   if (!n || !items.length) return n && say('Belum ada data.');
-  $('save').onclick(); // simpan CSV dulu
-  say('CSV tersimpan. Lampirkan ' + n + '.csv di chat WA.');
-  window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent('Berikut file ' + n + '.csv'), '_blank');
+  const file = new File([codes()], n + '.csv', { type: 'text/csv' });
+  if (!navigator.canShare || !navigator.canShare({ files: [file] })) {
+    $('save').onclick();
+    return say('HP ini tidak bisa membagikan file. CSV disimpan, lampirkan manual.');
+  }
+  try {
+    await navigator.share({ files: [file] });
+    say('File dibagikan: ' + file.name);
+  } catch (e) {
+    if (e.name !== 'AbortError') say('Gagal membagikan: ' + e.message + '. Pakai tombol CSV.');
+  }
 };
 $('clear').onclick = () => confirm('Hapus semua data? Pastikan sudah disimpan.') && run('removeItem', [''], r => {
   items = r; $('name').value = ''; $('name').oninput(); render(); say('Data dihapus.');
