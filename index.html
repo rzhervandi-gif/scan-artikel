@@ -206,7 +206,9 @@ $('save').onclick = () => {
 $('wa').onclick = () => {
   const n = fileName();
   if (!n || !items.length) return n && say('Belum ada data.');
-  window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(n + '\n' + codes()), '_blank');
+  $('save').onclick(); // simpan CSV dulu
+  say('CSV tersimpan. Lampirkan ' + n + '.csv di chat WA.');
+  window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent('Berikut file ' + n + '.csv'), '_blank');
 };
 $('clear').onclick = () => confirm('Hapus semua data? Pastikan sudah disimpan.') && run('removeItem', [''], r => {
   items = r; $('name').value = ''; $('name').oninput(); render(); say('Data dihapus.');
