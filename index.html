@@ -121,12 +121,12 @@ function sync() {
   run('addItems', [batch], r => {
     sending = false; items = r; queue.forEach(merge);
     render(); images(); sync();
-  }, () => {
+ }, e => {
     sending = false; queue = batch.concat(queue); render();
-    say('Gagal menyimpan. Cek sinyal, lalu ketuk pesan ini untuk coba lagi.');
+    say('Gagal: ' + e.message + ' (ketuk untuk coba lagi)');
   });
   render();
-}
+}  
 $('msg').onclick = sync;
 
 function add() {
