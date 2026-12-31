@@ -25,6 +25,7 @@ footer{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:12px 16px 
 </style></head><body>
 <h1>Scan Artikel</h1>
 <div class="row"><input id="pin" type="password" placeholder="PIN" autocomplete="off"></div>
+  <div class="row"><input id="user" placeholder="Nama petugas" maxlength="20"></div>
 <div class="row"><input id="name" placeholder="Nama file (isi dulu)" maxlength="50"></div>
 <div class="row">
   <input id="code" placeholder="Kode artikel" autocapitalize="characters" autocomplete="off">
@@ -224,7 +225,24 @@ $('clear').onclick = () => confirm('Hapus semua data? Pastikan sudah disimpan.')
 function load() {
   run('list', [], r => { items = r; queue.forEach(merge); say(''); render(); images(); sync(); });
 }
-try { $('pin').value = localStorage.getItem('pin') || ''; } catch (e) {}
-$('pin').onchange = () => { try { localStorage.setItem('pin', $('pin').value); } catch (e) {} load(); };
-if ($('pin').value) load(); else say('Masukkan PIN untuk mulai.');
+try {
+  $('pin').value = localStorage.getItem('pin') || '';
+  $('user').value = localStorage.getItem('user') || '';
+} catch (e) {}
+let owner = $('user').value;
+function start() {
+  if (sending || (queue.length && owner && $('user').value !== owner)) {
+    $('user').value = owner;
+    return say('Tunggu data tersimpan sebelum ganti nama.');
+  }
+  owner = $('user').value;
+  try {
+    localStorage.setItem('pin', $('pin').value);
+    localStorage.setItem('user', owner);
+  } catch (e) {}
+  if ($('pin').value && owner.trim()) load();
+  else say('Isi PIN dan nama petugas.');
+}
+$('pin').onchange = $('user').onchange = start;
+start();
 </script></body></html>
