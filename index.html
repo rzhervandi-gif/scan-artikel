@@ -207,7 +207,7 @@ $('file').onchange = async e => {
   e.target.value = '';
 };
 
-const codes = () => items.slice().reverse().map(x => x.code).join('\r\n');
+const codes = () => ['Article Code', ...items.slice().reverse().map(x => x.code)].join('\r\n') + '\r\n';
 $('save').onclick = () => {
   const n = fileName();
   if (!n || !items.length) return n && say('Belum ada data.');
