@@ -43,6 +43,7 @@ footer button{padding:0 16px}
 </style></head><body>
 <div id="cam" hidden>
   <div id="reader"></div>
+  <p id="camsay" class="note" role="status"></p>
   <p class="note">*Hasil scan tidak berlaku untuk barang dengan barcode UPC*</p>
   <div class="row"><button id="stop">Tutup kamera</button><button class="alt" id="photo">Pakai foto</button></div>
 </div>
@@ -77,7 +78,7 @@ const WA = '6281110161582';
 const $ = id => document.getElementById(id);
 let items = [], queue = [], sending = false, live = null, last = '', lastAt = 0, audio;
 const asked = new Set();
-const say = t => $('msg').textContent = t;
+const say = t => { $('msg').textContent = t; $('camsay').textContent = t; };
 async function run(fn, args, ok, fail) {
   let data;
   try {
@@ -172,7 +173,7 @@ function add(scanned) {
   if (!$('pin').value || !$('user').value.trim()) { say('Isi PIN dan nama petugas.'); return false; }
   if (!fileName()) return false;
   const manual = typeof scanned !== 'string';
-  const code = (manual ? $('code').value : scanned).trim().toUpperCase(), qty = Number($('qty').value);
+  const code = (manual ? $('code').value : scanned).replace(/^\]C1/, '').replace(/[^\x21-\x7E]/g, '').toUpperCase(), qty = Number($('qty').value);
   if (!/^[A-Z0-9-]{4,20}$/.test(code)) { say('Kode harus 4-20 huruf/angka.'); return false; }
   if (!Number.isInteger(qty) || qty < 1 || qty > 9999) { say('Qty harus 1-9999.'); return false; }
   const x = { code, qty, id: Date.now() + '-' + Math.random().toString(36).slice(2) };
@@ -215,9 +216,13 @@ $('scan').onclick = async () => {
   if (!fileName() || live) return;
   sound();
   $('cam').hidden = false; document.body.classList.add('scanning'); scrollTo(0, 0);
-  live = new Html5Qrcode('reader');
+  const F = Html5QrcodeSupportedFormats;
+  live = new Html5Qrcode('reader', {
+    formatsToSupport: [F.CODE_128, F.CODE_39, F.EAN_13, F.EAN_8, F.ITF, F.UPC_A, F.UPC_E, F.QR_CODE],
+    experimentalFeatures: { useBarCodeDetectorIfSupported: true }, verbose: false
+  });
   try {
-    await live.start({ facingMode: 'environment' }, { fps: 12, aspectRatio: 1.333, qrbox: { width: 250, height: 120 } }, (text, res) => {
+    await live.start({ facingMode: 'environment' }, { fps: 10, aspectRatio: 1, qrbox: { width: 280, height: 130 } }, (text, res) => {
       const now = Date.now(), same = text === last && now - lastAt < 2500;
       last = text; lastAt = now;
       if (same) return;
