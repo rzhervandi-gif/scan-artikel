@@ -1,45 +1,70 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scan Artikel</title>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,600;8..144,800&display=swap" rel="stylesheet">
 <style>
+:root{--p:#6750a4;--pc:#eaddff;--t:#b3265e;--tc:#ffd9e4;--sc:#c4eed0;--yc:#ffe08a;--on:#1d1b20}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-body{font-family:Figtree,sans-serif;background:#f3f5f7;color:#14212b;padding:16px 16px 100px;max-width:520px;margin:auto}
-h1{font-size:1.5rem;margin-bottom:12px}
-input,button{font:inherit;border:0;border-radius:12px;min-height:48px}
-input{background:#fff;padding:0 14px;width:100%;border:1.5px solid #d5dde3}
-button{background:#14212b;color:#fff;font-weight:600;padding:0 16px;cursor:pointer}
-button:disabled{opacity:.45}
-.row{display:flex;gap:8px;margin-bottom:8px}
-.alt{background:#dfe6eb;color:#14212b}
-#qty{text-align:center;font-weight:800}
-#msg{min-height:22px;margin:4px 0;font-size:.9rem}
-.item{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:10px;margin-bottom:8px}
-.pic{width:72px;height:72px;flex:none;border-radius:10px;background:#eef1f3;object-fit:contain;display:grid;place-items:center;font-size:.7rem;color:#687782}
+body{font-family:'Roboto Flex',sans-serif;color:var(--on);padding:16px 14px 120px;max-width:520px;margin:auto;min-height:100vh;background:linear-gradient(160deg,#f3e8ff,#ffe8ef 45%,#e3f4ff) fixed}
+h1{font-size:2.4rem;font-weight:800;letter-spacing:-.03em;margin:8px 4px 16px;color:var(--p)}
+input,button{font:inherit;border:0;min-height:56px;border-radius:28px;transition:border-radius .25s cubic-bezier(.3,1.6,.5,1),transform .15s,box-shadow .2s}
+input{width:100%;min-width:0;padding:0 22px;background:#fff;box-shadow:0 2px 10px #6750a41a;outline:0}
+input{-webkit-user-select:text;user-select:text;-webkit-appearance:none;touch-action:manipulation;font-size:16px}
+input:focus{box-shadow:0 0 0 3px var(--p)}
+button{background:var(--p);color:#fff;font-weight:600;padding:0 22px}
+button:active{border-radius:14px;transform:scale(.96)}
+button:disabled{opacity:.4}
+.row{display:flex;gap:8px;margin-bottom:10px}
+.alt{background:var(--pc);color:#21005d}
+#scan{background:var(--t)}
+#qty{text-align:center;font-size:1.3rem;font-weight:800}
+.note{font-size:.8rem;background:var(--yc);padding:10px 16px;border-radius:16px;margin-bottom:10px}
+#msg{min-height:22px;margin:4px 8px;font-weight:600;color:var(--p)}
+#total{margin:4px 8px 10px;font-size:.9rem}
+.item{display:flex;gap:14px;align-items:center;padding:12px;margin-bottom:8px;border-radius:28px;background:var(--pc)}
+.item:nth-child(3n+2){background:var(--tc)}
+.item:nth-child(3n){background:var(--sc)}
+.item:first-child{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.pic{width:84px;height:84px;flex:none;border-radius:22px;background:#fff;object-fit:contain;padding:0;font-size:.75rem;color:var(--p)}
 .info{flex:1;min-width:0;overflow-wrap:anywhere}
-.info a{font-size:.8rem;color:#0b66c3}
-footer{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
-#save{background:#e8590c}
-#wa{flex:1;background:#127a3e}
-#reader{border-radius:16px;overflow:hidden;margin-bottom:8px}
+.info b{font-size:1.15rem}
+.info a{font-size:.8rem;color:var(--p)}
+.item>.alt{background:#ffffffb3;width:48px;min-height:48px;padding:0}
+#cam{position:sticky;top:0;z-index:5;padding:8px 0;background:#f3e8ff}
+#reader{border-radius:32px;overflow:hidden;background:#000;margin-bottom:8px}
+#cam .row,#cam .note{margin-bottom:6px}
+#cam button{flex:1;min-height:48px}
+body.scanning .setup,body.scanning footer{display:none}
+footer{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:496px;margin:auto;display:flex;gap:6px;padding:8px;border-radius:40px;background:#fffffff2;box-shadow:0 8px 30px #3b226e40}
+footer button{padding:0 16px}
+#save{background:#a64500}
+#wa{flex:1;background:#146c2e}
 </style></head><body>
-<h1>Scan Artikel</h1>
-<div class="row"><input id="pin" type="password" placeholder="PIN" autocomplete="off"></div>
+<div id="cam" hidden>
+  <div id="reader"></div>
+  <p class="note">*Hasil scan tidak berlaku untuk barang dengan barcode UPC*</p>
+  <div class="row"><button id="stop">Tutup kamera</button><button class="alt" id="photo">Pakai foto</button></div>
+</div>
+<div class="setup">
+  <h1>Scan Artikel</h1>
+  <div class="row"><input id="pin" type="password" placeholder="PIN" autocomplete="off"></div>
   <div class="row"><input id="user" placeholder="Nama petugas" maxlength="20"></div>
-<div class="row"><input id="name" placeholder="Nama file (isi dulu)" maxlength="50"></div>
-<div class="row">
-  <input id="code" placeholder="Kode artikel" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done">
-  <button id="scan">Scan</button>
+  <div class="row"><input id="name" placeholder="Nama file (isi dulu)" maxlength="50"></div>
+  <div class="row">
+    <input id="code" placeholder="Kode artikel" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done">
+    <button id="scan">Scan</button>
+  </div>
+  <p class="note">*Hasil scan tidak berlaku untuk barang dengan barcode UPC*</p>
   <input id="file" type="file" accept="image/*" capture="environment" hidden>
 </div>
+<div id="filereader" hidden></div>
 <div class="row">
   <button class="alt" id="min">−</button>
   <input id="qty" type="number" inputmode="numeric" value="1" min="1" max="9999">
   <button class="alt" id="plus">+</button>
   <button id="add">Tambah</button>
 </div>
-<div id="reader"></div>
-<div class="row" id="cam" hidden><button class="alt" id="stop">Tutup kamera</button><button class="alt" id="photo">Pakai foto</button></div>
 <p id="msg" role="status"></p>
 <p id="total"></p>
 <div id="list"></div>
@@ -91,10 +116,16 @@ function render() {
   ['save', 'wa', 'clear'].forEach(i => $(i).disabled = !!wait);
   $('list').replaceChildren(...items.map(x => {
     const row = el('div', 'item'), info = el('div', 'info');
-    let pic = el('div', 'pic', 'Tanpa foto');
+    const again = () => {
+      const b = el('button', 'pic alt', 'Cari foto');
+      b.onclick = () => { b.textContent = 'Mencari…'; getImage(x.code, true); };
+      return b;
+    };
+    let pic = again();
     if (x.img) {
       pic = el('img', 'pic'); pic.alt = x.code; pic.src = x.img;
-      pic.onerror = () => pic.replaceWith(el('div', 'pic', 'Gagal muat'));
+      pic.referrerPolicy = 'no-referrer';
+      pic.onerror = () => pic.replaceWith(again());
     }
     const link = el('a', '', 'Cek di ruparupa');
     link.href = 'https://www.ruparupa.com/jual/' + encodeURIComponent(x.code); link.target = '_blank';
@@ -106,14 +137,21 @@ function render() {
     return row;
   }));
 }
+let loading = false;
+function getImage(code, force, next) {
+  run('fillImage', [code, force], url => {
+    const it = items.find(i => i.code === code);
+    if (it && url) it.img = url;
+    render();
+    if (force && !url) say('Foto ' + code + ' tidak ditemukan.');
+    if (next) next();
+  }, e => { say(e.message); if (next) next(); });
+}
 function images() {
-  items.filter(x => !x.img && !asked.has(x.code)).forEach(x => {
-    asked.add(x.code);
-    run('fillImage', [x.code], url => {
-      const it = items.find(i => i.code === x.code);
-      if (it && url) { it.img = url; render(); }
-    });
-  });
+  const x = !loading && items.find(i => !i.img && !asked.has(i.code));
+  if (!x) return;
+  asked.add(x.code); loading = true;
+  getImage(x.code, false, () => { loading = false; images(); });
 }
 function sync() {
   if (sending || !queue.length) return;
@@ -164,30 +202,31 @@ function beep(freq = 1800) {
   o.connect(g); g.connect(audio.destination);
   o.start(); o.stop(audio.currentTime + 0.18);
 }
-// bunyi disiapkan pada sentuhan pertama
-document.addEventListener('pointerdown', sound);
-// mengetik manual menutup kamera agar isian tidak tertimpa
-$('code').onfocus = () => { if (live) stop(); };
+function isUPC(text, res) {
+  const f = (res && res.result && res.result.format && res.result.format.formatName) || '';
+  return f.startsWith('UPC') || (f === 'EAN_13' && text.startsWith('0'));
+}
 async function stop() {
   if (live) { try { await live.stop(); live.clear(); } catch (e) {} live = null; }
-  $('cam').hidden = true;
+  $('cam').hidden = true; document.body.classList.remove('scanning');
 }
 // Kamera langsung, pindai beruntun. Jika diblokir, pakai foto.
 $('scan').onclick = async () => {
   if (!fileName() || live) return;
   sound();
-  $('cam').hidden = false;
+  $('cam').hidden = false; document.body.classList.add('scanning'); scrollTo(0, 0);
   live = new Html5Qrcode('reader');
   try {
-    await live.start({ facingMode: 'environment' }, { fps: 12, qrbox: { width: 260, height: 140 } }, text => {
+    await live.start({ facingMode: 'environment' }, { fps: 12, aspectRatio: 1.333, qrbox: { width: 250, height: 120 } }, (text, res) => {
       const now = Date.now(), same = text === last && now - lastAt < 2500;
       last = text; lastAt = now;
       if (same) return;
-      beep(add(text) ? 1800 : 300); // nada rendah = gagal
+      if (isUPC(text, res)) { beep(300); return say('Barcode UPC: ketik kode artikel manual.'); }
+      beep(add(text) ? 1800 : 300);
     });
     say('Arahkan ke barcode. Atur qty sebelum memindai.');
   } catch (e) {
-    live = null; $('cam').hidden = true;
+    live = null; $('cam').hidden = true; document.body.classList.remove('scanning');
     say('Kamera langsung diblokir, memakai foto.');
     $('file').click();
   }
@@ -199,7 +238,9 @@ $('file').onchange = async e => {
   if (!f) return;
   say('Membaca barcode…');
   try {
-    $('code').value = await new Html5Qrcode('reader').scanFile(f, false);
+    const res = await new Html5Qrcode('filereader').scanFileV2(f, false);
+    if (isUPC(res.decodedText, res)) { beep(300); e.target.value = ''; return say('Barcode UPC: ketik kode artikel manual.'); }
+    $('code').value = res.decodedText;
     beep(); say('Terbaca. Cek qty lalu tekan Tambah.');
   } catch (err) {
     say('Tidak terbaca. Foto lebih dekat dan terang.');
